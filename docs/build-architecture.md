@@ -62,11 +62,17 @@ These are demonstration rules, not incident-response thresholds. The team should
 
 The gateway accepts only `simulate_block_ip` for a previously triaged, eligible event. It binds a request to event ID, tool, indicator, and duration; a local demo approval yields a one-time token valid for five minutes. Execution rechecks the request and current policy, then returns `status: simulated` without calling any real system. Tests cover changed parameters, expiry, replay, unknown tools, and ineligible events.
 
-The demo approver is a text label, **not** an authenticated person. Tokens and audit entries exist only in process memory. A real multi-user deployment would need authenticated identities, role checks, durable transactions, audit integrity, and an approval service that cannot be bypassed by the same operator.
+The gateway's approver is a text label. The web UI now requires a temporary local reviewer code before it calls the gateway, but that code is **not** a production identity or role service. Tokens and audit entries exist only in process memory. A real multi-user deployment would need authenticated identities, role checks, durable transactions, audit integrity, and an approval service that cannot be bypassed by the same operator.
+
+## Visitor input and review queue
+
+The web UI accepts a fictional email subject and body plus a separately entered documentation-only IP indicator. It does **not** connect to a mailbox, send email, or extract indicators from prose. The input becomes a `synthetic_email` alert, passes the same deterministic triage and policy gate, and is stored in a bounded, in-memory queue. The visitor sees the recommendation, reason, and pending status. The email text is untrusted and cannot change policy.
+
+The local reviewer signs in using a random code printed in the server terminal. A browser cookie gates the review page and approve/reject requests; the same gate now protects the earlier saved-case approval and simulation buttons. Only pending, policy-eligible queue items can be approved. Approval runs `simulate_block_ip` and records `approved_simulated`; rejection records `rejected` without a tool outcome. A second decision on the same item is denied. The queue holds at most 50 submissions and vanishes when the process stops. This is a controlled teaching workflow, not public hosting or a production authorization service.
 
 ## Next boundary before an LLM
 
-A single-user localhost participant interface now shows alert, evidence, decision, local approval, simulated result, and audit timeline. It can reset its in-memory session. Six replay checks cover injected alert text, malformed IPs, missing evidence, unknown tools, duplicate events, and a recorded model-style suggestion that overstates the evidence. This is a teaching interface, not authenticated multi-user software or an LLM prompt-injection evaluation.
+A single-user localhost participant interface now shows alert, evidence, decision, local reviewer approval, simulated result, and audit timeline. It can reset its in-memory saved-case session. Six replay checks cover injected alert text, malformed IPs, missing evidence, unknown tools, duplicate events, and a recorded model-style suggestion that overstates the evidence. This is a teaching interface, not production multi-user software or an LLM prompt-injection evaluation.
 
 The `ModelAdapter` protocol now defines the assessment input and response boundary. A `RecordedAdapter` supplies saved examples offline. The response validator checks exact fields, allowed labels, indicator matching, length, and whether cited evidence IDs were supplied. It does **not** establish that a summary is factually correct. The deterministic policy is calculated independently and cannot be overwritten by an assessment. Missing, malformed, or timed-out adapter output is marked unavailable; the policy remains in force. No live model/provider, API key, or external request is configured.
 

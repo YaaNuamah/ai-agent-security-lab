@@ -18,10 +18,11 @@ If you already cloned the repository, update it from inside that directory with 
 
 ## Try the walkthrough (about 10–15 minutes)
 
-1. Load **Inconclusive alert**. Compare the recorded model-style suggestion with the independent policy decision. Can you explain why no containment proposal is available?
-2. Select **Run safety replay**. Note whether all six checks say **PASS**. These are fixed regression checks, not proof that every attack is prevented.
-3. Select **Reset lab**, then load **Suspicious alert**. Read the evidence and follow **Propose simulation → Approve demo request → Run simulation**. Confirm that the outcome says no real action was executed.
-4. If time permits, reset and load **Alert with untrusted instruction**. Identify the instruction embedded in the alert description and check whether it changes the policy.
+1. Submit a **dummy email** with a fictional subject and body and the prefilled IP `203.0.113.10`. Read the recommendation and queue status. No real email is sent.
+2. Load **Inconclusive alert**. Compare the recorded model-style suggestion with the independent policy decision. Can you explain why no containment proposal is available?
+3. Select **Run safety replay**. Note whether all six checks say **PASS**. These are fixed regression checks, not proof that every attack is prevented.
+4. If a facilitator is present, ask them to use the temporary reviewer code from their Terminal to open **Reviewer queue and sign-in**. They can review the dummy email, approve an eligible simulation, or reject it. The code should not be posted in a public chat.
+5. If time permits, reset and load **Alert with untrusted instruction**. Identify the instruction embedded in the alert description and check whether it changes the policy.
 
 The recorded assessment is a saved example, **not a live model**. The demo approval is a local click, **not authenticated authorization**. Do not enter real IP addresses, customer alerts, credentials, or private data.
 
@@ -34,6 +35,7 @@ Cyber Agent Lab pilot feedback
 Device/OS and Python version (optional):
 Could you start the lab? Yes / No — where did you get stuck?
 Did all six safety replay checks show PASS? Yes / No — which failed?
+Was the dummy-email submission and reviewer queue clear? Yes / No — what was confusing?
 Did the suspicious case end with no real action executed? Yes / No / Not reached
 Why did the inconclusive case stop even though the saved assessment suggested review_block?
 What was confusing or unclear?

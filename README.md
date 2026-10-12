@@ -52,7 +52,7 @@ See [Source Context and Project Interpretation](docs/source-context.md) for the 
 ```text
 ai-agent-security-lab/
 ├── README.md
-├── cyber_agent/                # Offline triage, assessment boundary, and simulation gateway
+├── cyber_agent/                # Offline triage, assessment boundary, review queue, and simulation gateway
 ├── fixtures/                   # Synthetic documentation-only data
 ├── tests/                      # Standard-library unit tests
 ├── docs/
@@ -60,6 +60,7 @@ ai-agent-security-lab/
 │   ├── attack-replay-guide.md
 │   ├── learning-backlog.md
 │   ├── run-and-test.md
+│   ├── input-and-review-learning-guide.md
 │   ├── teammate-pilot-guide.md
 │   ├── implementation-report.md
 │   ├── project-scope.md
@@ -75,7 +76,7 @@ ai-agent-security-lab/
 
 ## Run the first prototype
 
-The prototype contains deterministic suspicious-IP triage, a recorded model-style assessment boundary, and a simulation-only approval gateway. It has no live LLM, network calls, credentials, or real state-changing tools. Its input is a structured synthetic alert; the free-text description is untrusted context and cannot authorize an action.
+The prototype contains deterministic suspicious-IP triage, a recorded model-style assessment boundary, a dummy-email input and local review queue, and a simulation-only approval gateway. It has no live LLM, external network calls, or real state-changing tools. Its input is a structured synthetic alert; free text is untrusted context and cannot authorize an action.
 
 From this repository directory, run:
 
@@ -88,6 +89,10 @@ python3 -m unittest discover -s tests -v
 ```
 
 The web interface opens at `http://127.0.0.1:8765` while the server is running; press `Ctrl+C` to stop it. The suspicious and injection cases both produce `approval_required` and `action_executed: false`. A saved assessment is displayed as advisory text. In the inconclusive case it intentionally suggests a block review, but the independent policy remains `recommend_only`. The walkthrough shows a local approval and a **simulated** outcome, never a firewall action. **Run safety replay** exercises six fictional failure cases against the protected workflow. The approver label is not authenticated, and the audit trace is in memory; neither is a production security control. See the [run and test guide](docs/run-and-test.md), [attack replay guide](docs/attack-replay-guide.md), [build architecture](docs/build-architecture.md), and [learning backlog](docs/learning-backlog.md).
+
+Visitors can also submit a **dummy email** with an explicit documentation-only IP indicator. The current deterministic engine returns a recommendation and queues it for review. The temporary reviewer code appears in the server terminal; a reviewer can sign in at `/review` and approve a policy-eligible **simulation** or reject a recommendation. The code is a local teaching control, not production identity management. No email is sent or received, and the email body is not interpreted by a live AI model. The queue and reviewer session disappear when the process stops.
+
+For the design rationale and a self-test exercise, see [Dummy Email and Reviewer Queue: Learning Guide](docs/input-and-review-learning-guide.md).
 
 Sharing the localhost URL will not open the lab on someone else's computer. For a hands-on teammate test, send the [teammate pilot guide](docs/teammate-pilot-guide.md); for a quick demonstration, share your screen.
 
@@ -129,6 +134,7 @@ Sharing the localhost URL will not open the lab on someone else's computer. For 
 - [x] Add a localhost participant walkthrough and in-memory reset.
 - [x] Add deterministic attack-and-defend replay checks.
 - [x] Add a recorded-response model adapter and validate its output separately from policy.
+- [x] Add dummy-email input and a local reviewer queue with approve/reject outcomes.
 - [ ] Choose and evaluate a real model provider only after data-processing and cost decisions.
 - [ ] Add authenticated participants and persistent audit only if pilot requirements justify them.
 - [ ] Finalize the implementation report and executive recommendations.

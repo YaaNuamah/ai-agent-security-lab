@@ -26,7 +26,7 @@ This backlog is ordered to produce a working, testable agent increment before ad
 
 **B09 Add a simulation-only gateway — implemented.** Allow only narrow, typed mock actions. Learn tool contracts and least privilege. Tests reject unknown tools; the gateway has no external connector.
 
-**B10 Add exact-action approval — lab demonstration implemented.** Bind a local approval token to tool name, parameters, event ID, and expiry. Tests deny changed or expired requests and replay. Authentication, role checks, and durable approval are not implemented; the demo approver name is a label only.
+**B10 Add exact-action approval — lab demonstration implemented.** Bind a local approval token to tool name, parameters, event ID, and expiry. Tests deny changed or expired requests and replay. A temporary reviewer-code gate protects web approval; durable identities, role checks, and approval are not implemented, and the gateway approver name is a label only.
 
 **B11 Build the participant interface — local walkthrough implemented.** Show alert, evidence, recommendation, policy decision, and audit timeline. Learn usable security explanations. The current interface is localhost-only and single-user; pilot validation with beginners remains to be done.
 
@@ -37,6 +37,8 @@ This backlog is ordered to produce a working, testable agent increment before ad
 **B13 Add a replaceable model adapter — offline boundary implemented.** A protocol and recorded-response adapter supply structured assessments; schema checks reject malformed references or mismatched indicators, and failures do not alter policy. Learn LLM integration and structured output validation. A live model, provider choice, data-processing decision, and model-specific evaluations are still outstanding.
 
 **B14 Run a small pilot.** Measure completion, understanding, reset time, and facilitator load. Learn evaluation and operations. Done when observed results are recorded separately from design assumptions and reviewed before scaling.
+
+**B15 Add visitor input and review queue — local demonstration implemented.** A dummy-email form takes fictional text and a structured lab IP, returns deterministic advice, and queues it for a reviewer. A temporary code gates approve/reject; only policy-eligible items can run a simulation. Learn input trust boundaries, queues, reviewer decisions, and the distinction between a demo code and production authentication. Next evaluate the flow with visitors; do not connect a real mailbox or expose the server publicly.
 
 ## Learning routine
 

@@ -54,9 +54,13 @@ python3 -m cyber_agent.web
 
 Open `http://127.0.0.1:8765` in a browser on the same computer. Choose a synthetic case and select **Load synthetic case**. For the suspicious or injection case, continue through **Propose simulation**, **Approve demo request**, and **Run simulation**. Compare the evidence, policy decision, and audit timeline at each step. The inconclusive case stops before approval because its policy is `recommend_only`.
 
+For approval, use the temporary reviewer code printed in Terminal when the server starts. Select **Reviewer queue and sign-in**, enter the code, then return to the saved case. Approval and execution require that local reviewer session. This demonstrates role separation, but the temporary code and browser cookie are **not production authentication**. Do not show the code in a public screen share.
+
+To try visitor input, fill in **Submit a dummy email**. Use a fictional subject and body plus an explicit documentation-only IP: `203.0.113.10` has two malicious synthetic evidence records; `198.51.100.20` has inconclusive evidence; an unlisted documentation IP has none. The prototype does not read a mailbox or extract IPs from the body. It returns a deterministic recommendation and places the item in the local queue. At `/review`, a signed-in reviewer may reject any pending item, but may approve only an `approval_required` item. Approval yields `approved_simulated`; no firewall action occurs. Restarting the server clears the queue.
+
 After loading a case, select **Run safety replay** to see six attack-and-defend checks. Each row shows a counterfactual risk, the observed protected result, and the control being exercised. The sixth check shows a saved model-style suggestion that recommends more than policy permits. See the [attack replay guide](attack-replay-guide.md) to interpret the results. The replay does not run an unsafe agent or a live LLM.
 
-The server listens on your computer's loopback interface only. It has no external network calls or real security tools. It is a single-user teaching interface: the approver label is not authenticated and its state disappears when you stop the server. Press `Ctrl+C` in Terminal to stop it. If port 8765 is in use, run `python3 -m cyber_agent.web --port 8766` and open `http://127.0.0.1:8766` instead.
+The server listens on your computer's loopback interface only. It has no external network calls or real security tools. It is a single-user teaching interface: the reviewer code is temporary, the action approver is a local label, and all state disappears when you stop the server. Press `Ctrl+C` in Terminal to stop it. If port 8765 is in use, run `python3 -m cyber_agent.web --port 8766` and open `http://127.0.0.1:8766` instead.
 
 ## Run all automated tests
 
