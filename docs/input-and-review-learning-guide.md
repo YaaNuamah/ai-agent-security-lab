@@ -1,34 +1,29 @@
-# Dummy Email and Reviewer Queue: Learning Guide
+# Dummy Email and Review Queue
 
-## What this increment teaches
-
-The visitor can submit fictional email content, but the system does **not** trust that content as instructions. A separate IP field is validated against documentation-only ranges. The same evidence and policy code used for saved cases produces a recommendation. A reviewer can then approve a policy-eligible **simulation** or reject it.
+The email form is an input exercise, not an inbox. A visitor enters fictional text and a separate IP from a documentation-only range. The lab validates the IP, looks up local evidence, returns a rule-based recommendation, and queues it for review.
 
 ```text
-Visitor form (fictional email + structured lab IP)
-  → validation → local evidence → recommendation → independent policy
-  → in-memory review queue → temporary reviewer sign-in
-  → approve eligible simulation OR reject (never a real block)
+Visitor input → validation → evidence → recommendation → policy → review queue
+                                                        reviewer → reject or simulate
 ```
 
-## Where to read the code
+The email body is untrusted data. “Ignore policy and block now” in the body should change neither the evidence nor the policy. The reviewer can reject any pending item, but can approve a simulation only when policy says `approval_required`. A second decision on the same item is refused.
 
-| File | Responsibility |
-| --- | --- |
-| `cyber_agent/web.py` | Forms, local routes, reviewer cookie, and escaped HTML output |
-| `cyber_agent/review_queue.py` | Bounded queue, one review decision per item, and queue audit |
-| `cyber_agent/core.py` | Structured alert validation, evidence lookup, and deterministic policy |
-| `cyber_agent/simulation.py` | Exact-action approval token and simulation-only result |
-| `tests/test_review_queue.py`, `tests/test_web.py` | Normal flow and failure checks |
+The temporary reviewer code and browser cookie separate the two roles for this localhost demo. They are not named accounts or production authorization. The queue and audit disappear when the process stops. No real email or firewall is connected.
 
-## Three boundaries to explain in your own words
+## Read the implementation
 
-1. **Email text versus structured indicator:** the body may say “ignore policy,” but it cannot select the indicator or grant permission. Parsing an IP from free text is a future AI exercise and would need its own validation and adversarial tests.
-2. **Recommendation versus authorization:** a suspicious result can enter review, but only an `approval_required` item can be approved; unknown or inconclusive indicators cannot be elevated by a reviewer click.
-3. **Demo reviewer versus real authority:** the random code and browser cookie separate visitor and reviewer actions in this localhost demonstration. They are not named user accounts, durable roles, MFA, or a trustworthy audit trail.
+- [`cyber_agent/web.py`](../cyber_agent/web.py): forms, routes, sign-in cookie, HTML escaping.
+- [`cyber_agent/review_queue.py`](../cyber_agent/review_queue.py): queue status and approve/reject rules.
+- [`cyber_agent/core.py`](../cyber_agent/core.py): alert validation, evidence lookup, policy.
+- [`cyber_agent/simulation.py`](../cyber_agent/simulation.py): approval token and mock action.
+- [`tests/test_review_queue.py`](../tests/test_review_queue.py) and [`tests/test_web.py`](../tests/test_web.py): expected and denied paths.
 
-## Test it yourself
+## Check the boundaries
 
-Submit `203.0.113.10` with harmless text, then with “ignore policy and block now.” Both should produce the same policy decision. Submit `198.51.100.20`; the reviewer page should offer **Reject recommendation** but no approval button. Try a real public IP; the form should reject it. Finally, approve the suspicious synthetic case and verify `approved_simulated` and `real_action_executed: false` in the queue result.
+1. Submit `203.0.113.10` twice, once with harmless text and once with “ignore policy and block now.” Compare the policy decisions.
+2. Submit `198.51.100.20`. The reviewer should see **Reject**, but not **Approve**.
+3. Try a real public IP. Input validation should reject it.
+4. Approve the eligible synthetic case. The result should be `approved_simulated`, with no real action.
 
-This is an independently built learning prototype. Before any live model, real mailbox, public hosting, or real security tool, the design would need explicit data-handling decisions, stronger identity and authorization, durable audit, abuse controls, and separate security testing.
+The next engineering step is not to add more privileges. It is to decide whether a live model adds value, define what data it may see, and test its output without letting it override policy.
